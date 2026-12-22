@@ -185,7 +185,7 @@ function catalogo() {
   $('#aviso').hidden = !!activos.length;
   $('#aviso').textContent = 'Pronto publicaremos los productos.';
   $('#rejilla').innerHTML = activos.map((p) => `
-  <article class="card" data-id="${p.id}"><img src="${esc(p.imagen_url || 'img/portada.jpg')}" alt="${esc(p.nombre)}" loading="lazy"><div class="c">
+  <article class="card" data-id="${p.id}"><img src="${esc(p.imagen_url || 'portada.jpg')}" alt="${esc(p.nombre)}" loading="lazy"><div class="c">
     <h3>${esc(p.nombre)}</h3><p class="d">${esc(p.descripcion)}</p>
     <div><div class="precio"><span>Detal</span><strong>${usd(p.precio_detal)}</strong></div><div class="precio"><span></span><span>${bs(p.precio_detal)}</span></div>
     <div class="precio m"><span>Mayor (${p.cantidad_min_mayor}+)</span><strong>${usd(p.precio_mayor)}</strong></div><div class="precio m"><span></span><span>${bs(p.precio_mayor)}</span></div></div>
@@ -199,7 +199,7 @@ function verCarrito() {
   $('#barra').hidden = !n;
   f.hidden = !n;
   $('#lista').innerHTML = !n ? '<p style="padding:20px 0;text-align:center">Tu carrito está vacío.</p>' : l.map((x) => `
-    <div class="item" data-id="${x.p.id}"><img src="${esc(x.p.imagen_url || 'img/portada.jpg')}" alt=""><div><b>${esc(x.p.nombre)}</b><br>
+    <div class="item" data-id="${x.p.id}"><img src="${esc(x.p.imagen_url || 'portada.jpg')}" alt=""><div><b>${esc(x.p.nombre)}</b><br>
     <span style="color:${x.m ? 'var(--turq)' : 'var(--gris)'}">${x.c} × ${usd(x.u)} · ${x.m ? 'precio al MAYOR' : 'al detal, mayor desde ' + x.p.cantidad_min_mayor}</span></div>
     <b>${usd(x.s)}</b><button type="button" data-q aria-label="Quitar">🗑</button></div>`).join('') + '<div class="total" id="cuentas"></div>';
   metodo();
@@ -405,7 +405,7 @@ function limpiar() {
   $('#errP').textContent = '';
 }
 function admin() {
-  $('#adm').innerHTML = prods.map((p) => `<div class="item" data-id="${p.id}"><img src="${esc(p.imagen_url || 'img/portada.jpg')}" alt=""><div><b>${esc(p.nombre)}</b><br>${usd(p.precio_detal)} / ${usd(p.precio_mayor)}</div>
+  $('#adm').innerHTML = prods.map((p) => `<div class="item" data-id="${p.id}"><img src="${esc(p.imagen_url || 'portada.jpg')}" alt=""><div><b>${esc(p.nombre)}</b><br>${usd(p.precio_detal)} / ${usd(p.precio_mayor)}</div>
     <button type="button" class="btn l mini" data-o="hay" title="Disponible / agotado">${p.disponible ? '🟢' : '🔴'}</button><button type="button" class="btn l mini" data-o="ed" title="Editar">✏️</button><button type="button" class="btn l mini" data-o="del" title="Borrar">🗑</button></div>`).join('');
 }
 const bucket = () => sb.storage.from('productos');
@@ -554,7 +554,7 @@ function pintar() {
 }
 
 (async () => {
-  $('#hero').style.backgroundImage = 'linear-gradient(rgba(8,11,31,.45),rgba(8,11,31,.55)),url(img/portada.jpg)';
+  $('#hero').style.backgroundImage = 'linear-gradient(rgba(8,11,31,.45),rgba(8,11,31,.55)),url(portada.jpg)';
   medir();
   addEventListener('resize', medir);
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) pintar();
@@ -571,7 +571,7 @@ function pintar() {
     await cargarTasa();
   } catch (e) {
     console.error(e);
-    $('#aviso').textContent = 'No pudimos cargar la tienda. Intenta más tarde.';
+    $('#aviso').textContent = 'No pudimos cargar la tienda. Intenta más tarde. (Detalle: ' + (e && e.message ? e.message : e) + ')';
   }
 })();
 </script>
