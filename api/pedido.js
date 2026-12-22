@@ -1,6 +1,6 @@
 import { db, telegram, obtenerTasa } from './_lib.js';
 
-const METODOS = ['Pago móvil', 'Transferencia bancaria', 'Binance', 'Dólares en efectivo'];
+const METODOS = ['Pago móvil', 'Transferencia bancaria', 'Dólares en efectivo'];
 const BILLETES = [1, 5, 10, 20, 50, 100];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -74,10 +74,9 @@ export async function POST(request) {
     let subtotal = 0;
     const lineas = productos.map((x) => {
       const c = cant.get(x.id);
-      const mayor = c >= x.cantidad_min_mayor;
-      const unit = Math.round(Number(mayor ? x.precio_mayor : x.precio_detal) * 100);
+      const unit = Math.round(Number(x.precio_detal) * 100);
       subtotal += unit * c;
-      return `• ${c} × ${esc(x.nombre)} (${mayor ? 'MAYOR' : 'detal'} ${usd(unit)}) = ${usd(unit * c)}`;
+      return `• ${c} × ${esc(x.nombre)} (${usd(unit)}) = ${usd(unit * c)}`;
     });
     const descuento = efectivo ? Math.round((subtotal * 5) / 100) : 0;
     const total = subtotal - descuento;
@@ -117,7 +116,7 @@ export async function POST(request) {
       ...lineas, '',
       ...(descuento ? [`Subtotal ${usd(subtotal)}`, `Descuento efectivo 5%: −${usd(descuento)}`] : []),
       `💵 <b>TOTAL ${usd(total)}</b>` + (efectivo ? '' : ` · <b>Bs. ${bs}</b>`),
-      `💶 Tasa Euro BCV: ${tasa}`,
+      `💱 Tasa: Bs. ${tasa} por $`,
       `💳 ${metodo}`,
       efectivo ? `Entrega ${usd(entregado)} · Vuelto ${usd(entregado - total)}` : `🔢 Ref: ${esc(referencia)}`,
       ...(Math.abs(visto - total) > 0 ? [`⚠️ El cliente vio un total de ${usd(visto || 0)} (cambiaron precios).`] : []),

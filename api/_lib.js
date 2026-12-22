@@ -20,22 +20,8 @@ export async function telegram(metodo, body) {
   return j.result;
 }
 
-// Tasa Euro BCV: se consulta la API; si falla se usa la última guardada
+// Tasa fija en bolívares por dólar. Para cambiarla, edita este número.
+const TASA = 1100;
 export async function obtenerTasa() {
-  try {
-    const r = await fetch('https://ve.dolarapi.com/v1/euros/oficial', { signal: AbortSignal.timeout(5000) });
-    const j = await r.json();
-    const tasa = Number(j.promedio);
-    if (r.ok && tasa > 0) {
-      const fecha = String(j.fechaActualizacion || '').slice(0, 10);
-      await db('configuracion?id=eq.1', { method: 'PATCH', body: { tasa_euro: tasa, fecha_tasa: fecha, actualizado_en: new Date().toISOString() } })
-        .catch((e) => console.error(e.message));
-      return { tasa, fecha, enVivo: true };
-    }
-  } catch (e) {
-    console.error('API tasa:', e.message);
-  }
-  const [c] = await db('configuracion?select=tasa_euro,fecha_tasa&id=eq.1');
-  if (!c?.tasa_euro) throw new Error('No hay tasa disponible');
-  return { tasa: Number(c.tasa_euro), fecha: c.fecha_tasa, enVivo: false };
+  return { tasa: TASA };
 }
