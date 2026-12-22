@@ -78,8 +78,7 @@ export async function POST(request) {
       subtotal += unit * c;
       return `• ${c} × ${esc(x.nombre)} (${usd(unit)}) = ${usd(unit * c)}`;
     });
-    const descuento = efectivo ? Math.round((subtotal * 5) / 100) : 0;
-    const total = subtotal - descuento;
+    const total = subtotal;
     if (efectivo && entregado < total) return fallo(`Los billetes no cubren el total (${usd(total)}).`);
     const bs = ((total / 100) * tasa).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const visto = Math.round(Number(p.total) * 100);
@@ -114,7 +113,6 @@ export async function POST(request) {
       `📍 ${esc(direccion) || 'Ver mapa'}`,
       ...(punto ? [`🗺 https://maps.google.com/?q=${punto}`] : []), '',
       ...lineas, '',
-      ...(descuento ? [`Subtotal ${usd(subtotal)}`, `Descuento efectivo 5%: −${usd(descuento)}`] : []),
       `💵 <b>TOTAL ${usd(total)}</b>` + (efectivo ? '' : ` · <b>Bs. ${bs}</b>`),
       `💱 Tasa: Bs. ${tasa} por $`,
       `💳 ${metodo}`,
