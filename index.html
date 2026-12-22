@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pirotecnia RR Fest · Fuegos artificiales</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap">
+<style>
+:root{--noche:#080b1f;--panel:#121636;--linea:#2a2f5e;--rosa:#ff3d81;--oro:#ffcb47;--turq:#35e0d0;--gris:#a9aed4}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{color-scheme:dark}
+body{background:var(--noche);color:#fff;font:15px/1.45 Poppins,system-ui,sans-serif;padding-bottom:90px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,.marca{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px}
+.demo{background:var(--oro);color:#1a1200;text-align:center;font-size:12px;font-weight:600;padding:4px 8px}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:rgba(8,11,31,.94);border-bottom:1px solid var(--linea)}
+.marca{font-size:21px;white-space:nowrap}.marca b{font-weight:400;color:var(--rosa)}.marca i{font-style:normal;color:var(--oro)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;padding:10px 18px;font-weight:700}
+.p{background:linear-gradient(90deg,var(--rosa),#ff7a3d);color:#fff}
+.l{border:1px solid var(--linea)}.l:hover{border-color:var(--turq)}
+.ok{background:#1fbf75}.no{background:#d93446}
+.mini{padding:6px 12px;font-size:13px}
+.tasa{text-align:center;font-weight:700;font-size:13px;padding:7px;background:var(--panel);color:var(--turq)}
+.efec{background:#0f2f2c;color:var(--turq);text-align:center;font-weight:600;border-radius:12px;padding:8px;margin-bottom:14px;font-size:13px}
+.hero{position:relative;height:clamp(300px,52vh,440px);overflow:hidden;background:#080b1f center/cover}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero div{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;text-shadow:0 2px 16px #000}
+.hero h1{font-size:clamp(40px,11vw,82px);line-height:1.05}.hero h1 span{color:var(--oro)}
+.hero p{margin:6px 0 16px;font-weight:600}
+.hero small{margin-top:14px;font-size:12px;color:#dfe1f5}
+main{max-width:1080px;margin:auto;padding:22px 12px}
+h2{font-size:28px;margin-bottom:14px}
+.rejilla{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.rejilla{grid-template-columns:repeat(3,1fr);gap:18px}}
+.card{background:var(--panel);border:1px solid var(--linea);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.card .c{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:15px;line-height:1.25}.card .d{font-size:12px;color:var(--gris);flex:1}
+.precio{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-size:12px;color:var(--gris)}
+.precio strong{font-size:19px;color:#fff}.precio.m,.precio.m strong{color:var(--turq)}
+.cant{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--linea);border-radius:999px}
+.cant button{width:36px;height:34px;font-size:20px}.cant input{width:44px;background:none;border:0;text-align:center;font-weight:700}
+.card .btn{padding:8px}
+footer{text-align:center;font-size:12px;color:var(--gris);padding:20px 12px}
+.barra{position:fixed;left:12px;right:12px;bottom:12px;z-index:6;max-width:420px;margin:auto;justify-content:space-between;box-shadow:0 8px 30px #ff3d8166}
+dialog{margin:auto;width:min(100% - 14px,520px);max-height:92dvh;overflow:auto;background:var(--panel);color:#fff;border:1px solid var(--linea);border-radius:20px;padding:16px}
+dialog::backdrop{background:rgba(2,3,12,.85)}
+.cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.cab h2{margin:0;font-size:24px}
+label{display:block;font-size:13px;color:var(--gris);margin-top:10px}
+.campo{display:block;width:100%;margin-top:4px;background:var(--noche);border:1px solid var(--linea);border-radius:12px;padding:10px;color:#fff;font-size:16px}
+.campo:focus{outline:2px solid var(--turq);border-color:transparent}
+.fila{display:flex;gap:8px;align-items:flex-end}.fila>*{flex:1;min-width:0}
+h4{margin-top:18px;color:var(--oro);border-top:1px solid var(--linea);padding-top:12px}
+.item{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--linea)}
+.item img{width:52px;height:44px;object-fit:cover;border-radius:8px}.item div{flex:1;min-width:0;font-size:13px}
+.total{text-align:right;margin-top:10px}.total strong{font:400 30px Anton,Impact,sans-serif;color:var(--oro);display:block}
+.caja{background:var(--noche);border:1px dashed var(--linea);border-radius:12px;padding:10px;font-size:13px;margin-top:10px;white-space:pre-line}
+.billete{border:1px solid var(--linea);border-radius:14px;padding:10px;margin-top:10px}
+.lado{display:block;border:1px dashed var(--turq);border-radius:12px;min-height:92px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;cursor:pointer;margin:6px 0 0;padding:4px;color:var(--turq)}
+.lado span small{display:block;font-size:11px}.lado img{width:100%;height:100px;object-fit:contain}.lado input{position:absolute;opacity:0;width:1px;height:1px}
+.ancho{width:100%;margin-top:14px}
+.err{color:#ff8a9a;font-size:13px;margin-top:8px}
+.tg{background:#17212b;border-radius:14px;padding:12px;font-size:13px;margin-top:10px}
+.tg .fotos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tg .fotos img{width:calc(50% - 3px);height:80px;object-fit:cover;border-radius:8px}
+.estado{text-align:center;padding:10px;border-radius:12px;font-weight:700;margin-top:10px;background:#3a3110;color:var(--oro)}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">PIROTECNIA <b>RR</b> <i>FEST</i></div>
+  <div style="display:flex;gap:6px"><button class="btn l mini" id="bAdmin">🔒 Admin</button><button class="btn p mini" id="bCarrito">🛒 <span id="num">0</span></button></div>
+</header>
+
+<div class="tasa" id="barraTasa"></div>
+<section class="hero" id="hero"><canvas id="cielo"></canvas><div>
+  <h1>QUE BRILLE<br>LA <span>FIESTA</span></h1>
+  <p>Fuegos artificiales al mayor y detal</p>
+  <a class="btn p" id="bVer" href="#productos" style="text-decoration:none">Ver productos</a>
+  <small>🔞 Venta solo a mayores de 18 años</small>
+</div></section>
+
+<main id="productos"><h2>NUESTROS PRODUCTOS</h2><p class="efec">💵 Paga en dólares efectivo y ahorra 5%</p><p id="aviso">Cargando productos…</p><div class="rejilla" id="rejilla"></div></main>
+<footer>Pirotecnia RR Fest · Úsalos al aire libre y lejos de niños.<br><button id="bPedido" class="btn l mini" style="margin-top:8px" hidden>Ver estado de mi pedido</button></footer>
+<button class="btn p barra" id="barra" hidden></button>
+
+<dialog id="dCarrito">
+  <div class="cab"><h2>TU PEDIDO</h2><button class="btn l mini" data-x>✕</button></div>
+  <div id="lista"></div>
+  <form id="f" novalidate>
+    <h4>Datos para el despacho</h4>
+    <label>Nombre y apellido<input class="campo" name="nombre" autocomplete="name"></label>
+    <div class="fila">
+      <label style="flex:0 0 74px">Cédula<select class="campo" name="nac"><option>V</option><option>E</option></select></label>
+      <label>Número<input class="campo" name="cedula" inputmode="numeric" maxlength="9"></label>
+    </div>
+    <label>Teléfono<input class="campo" name="tel" type="tel" autocomplete="tel" placeholder="0412 0000000"></label>
+    <label>Ubicación de despacho<textarea class="campo" name="dir" rows="2" placeholder="Ciudad, sector, calle, casa y punto de referencia"></textarea></label>
+    <button type="button" class="btn l mini" id="bGps" style="margin-top:8px">📍 Usar mi ubicación actual</button>
+    <div id="gps" style="font-size:12px;color:var(--turq);margin-top:4px"></div>
+
+    <h4>Registro de pago</h4>
+    <label>Forma de pago<select class="campo" name="metodo"><option>Pago móvil</option><option>Transferencia bancaria</option><option>Binance</option><option>Dólares en efectivo</option></select></label>
+    <div class="caja" id="datos"></div>
+    <button type="button" class="btn l mini" id="copiar" style="margin-top:8px">📋 Copiar datos</button>
+    <div id="digital">
+      <label>Número de referencia<input class="campo" name="ref"></label>
+      <label class="lado" id="compLado"><span>📎 Subir comprobante</span><input type="file" accept="image/*" id="comp"></label>
+    </div>
+    <div id="efectivo" hidden>
+      <p style="font-size:13px;color:var(--gris);margin-top:10px">Sube la foto de <b>cada billete por los dos lados</b>.</p>
+      <div id="billetes"></div>
+      <button type="button" class="btn l mini" id="bBillete" style="margin-top:8px">+ Agregar otro billete</button>
+      <div id="suma" style="margin-top:8px;font-weight:700"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="edad"> Confirmo que soy mayor de 18 años</label>
+    <div class="err" id="err"></div>
+    <button class="btn p ancho" type="submit">Enviar pedido 🚀</button>
+  </form>
+</dialog>
+
+<dialog id="dEstado"><div class="cab"><h2>MI PEDIDO</h2><button class="btn l mini" data-x>✕</button></div><div id="estado"></div></dialog>
+
+<dialog id="dLogin"><div class="cab"><h2>ADMINISTRADOR</h2><button class="btn l mini" data-x>✕</button></div>
+  <form id="fLogin"><label>Correo<input class="campo" name="email" type="email" autocomplete="username"></label><label>Contraseña<input class="campo" name="password" type="password" autocomplete="current-password"></label>
+  <div class="err" id="errL"></div><button class="btn p ancho">Entrar</button></form></dialog>
+
+<dialog id="dAdmin"><div class="cab"><h2>MIS PRODUCTOS</h2><button class="btn l mini" data-x>✕</button></div>
+  <div class="caja" id="tasaAdmin"></div>
+  <button class="btn l mini" id="bSalir" style="margin-top:8px">Cerrar sesión</button>
+  <form id="fp" novalidate>
+    <h4 id="tit">Subir producto</h4>
+    <label class="lado" id="fotoLado"><span>📷 Elegir foto</span><input type="file" accept="image/*" id="foto"></label>
+    <label>Nombre<input class="campo" name="nombre"></label>
+    <label>Descripción<textarea class="campo" name="desc" rows="2"></textarea></label>
+    <div class="fila"><label>Detal $<input class="campo" name="detal" type="number" step="0.01"></label><label>Mayor $<input class="campo" name="mayor" type="number" step="0.01"></label><label>Mayor desde<input class="campo" name="min" type="number" value="12"></label></div>
+    <div class="err" id="errP"></div>
+    <button class="btn p ancho">Guardar producto</button>
+  </form>
+  <h4>Publicados</h4><div id="adm"></div>
+</dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const usd = (n) => '$' + Number(n).toFixed(2);
+const num = (n) => n.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const bs = (n) => tasa ? 'Bs. ' + num(n * tasa) : 'Bs. —';
+
+// Datos de cobro (se muestran al público)
+const DATOS = {
+  'Pago móvil': 'Banco de Venezuela (0102)\nTeléfono: 04122124195\nCédula: 22043171',
+  'Transferencia bancaria': 'Banco de Venezuela\nTitular: Ronald Roman\nCédula: 22043171\nCuenta: 01020109860000464620',
+  'Binance': 'ronaldromanrc@gmail.com',
+  'Dólares en efectivo': 'Tienes 5% de descuento. El billete se revisa antes de aprobar y se recibe al entregar el pedido.',
+};
+
+let sb, prods = [], carrito = {}, tasa = 0, editando = null, fotoNueva = null, comp = null, punto = '', esAdmin = false;
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const leer = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+carrito = leer('rr_carrito') || {};
+let miPedido = leer('rr_pedido');
+
+const f = $('#f'), fp = $('#fp');
+const si = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+
+/* ---------- precios ---------- */
+function lineas() {
+  return prods.filter((p) => p.disponible && carrito[p.id]).map((p) => {
+    const c = carrito[p.id], m = c >= p.cantidad_min_mayor;
+    const u = Math.round(Number(m ? p.precio_mayor : p.precio_detal) * 100);
+    return { p, c, m, u: u / 100, s: (u * c) / 100 };
+  });
+}
+const subtotal = () => lineas().reduce((a, l) => a + Math.round(l.s * 100), 0) / 100;
+const esEfectivo = () => f.elements.metodo.value === 'Dólares en efectivo';
+const descuento = () => esEfectivo() ? Math.round(Math.round(subtotal() * 100) * 5 / 100) / 100 : 0;
+const total = () => Math.round((subtotal() - descuento()) * 100) / 100;
+
+/* ---------- catálogo y carrito ---------- */
+function catalogo() {
+  const activos = prods.filter((p) => p.disponible);
+  $('#aviso').hidden = !!activos.length;
+  $('#aviso').textContent = 'Pronto publicaremos los productos.';
+  $('#rejilla').innerHTML = activos.map((p) => `
+  <article class="card" data-id="${p.id}"><img src="${esc(p.imagen_url || 'img/portada.jpg')}" alt="${esc(p.nombre)}" loading="lazy"><div class="c">
+    <h3>${esc(p.nombre)}</h3><p class="d">${esc(p.descripcion)}</p>
+    <div><div class="precio"><span>Detal</span><strong>${usd(p.precio_detal)}</strong></div><div class="precio"><span></span><span>${bs(p.precio_detal)}</span></div>
+    <div class="precio m"><span>Mayor (${p.cantidad_min_mayor}+)</span><strong>${usd(p.precio_mayor)}</strong></div><div class="precio m"><span></span><span>${bs(p.precio_mayor)}</span></div></div>
+    <div class="cant"><button type="button" data-d="-1" aria-label="Menos">−</button><input value="1" inputmode="numeric" aria-label="Cantidad"><button type="button" data-d="1" aria-label="Más">+</button></div>
+    <button type="button" class="btn p" data-add>Agregar</button>
+  </div></article>`).join('');
+}
+function verCarrito() {
+  const l = lineas(), n = l.reduce((a, x) => a + x.c, 0);
+  $('#num').textContent = n;
+  $('#barra').hidden = !n;
+  f.hidden = !n;
+  $('#lista').innerHTML = !n ? '<p style="padding:20px 0;text-align:center">Tu carrito está vacío.</p>' : l.map((x) => `
+    <div class="item" data-id="${x.p.id}"><img src="${esc(x.p.imagen_url || 'img/portada.jpg')}" alt=""><div><b>${esc(x.p.nombre)}</b><br>
+    <span style="color:${x.m ? 'var(--turq)' : 'var(--gris)'}">${x.c} × ${usd(x.u)} · ${x.m ? 'precio al MAYOR' : 'al detal, mayor desde ' + x.p.cantidad_min_mayor}</span></div>
+    <b>${usd(x.s)}</b><button type="button" data-q aria-label="Quitar">🗑</button></div>`).join('') + '<div class="total" id="cuentas"></div>';
+  metodo();
+}
+function metodo() {
+  const m = f.elements.metodo.value, ef = esEfectivo();
+  $('#efectivo').hidden = !ef;
+  $('#digital').hidden = ef;
+  $('#copiar').hidden = ef;
+  $('#copiar').textContent = '📋 Copiar datos';
+  $('#datos').textContent = DATOS[m] + (ef ? '' : `\nMonto: ${m === 'Binance' ? usd(total()) + ' en USDT' : bs(total())}`);
+  const c = $('#cuentas');
+  if (c) c.innerHTML = (descuento() ? `Subtotal ${usd(subtotal())}<br><span style="color:var(--turq)">Descuento efectivo 5%: −${usd(descuento())}</span>` : '') +
+    `<strong>${usd(total())}</strong>${ef ? 'Pagas en dólares' : bs(total())}`;
+  $('#barra').innerHTML = `<span>Ver pedido (${$('#num').textContent})</span><span>${usd(total())}</span>`;
+  suma();
+}
+function cambiarCarrito() { guardar('rr_carrito', carrito); verCarrito(); }
+$('#rejilla').onclick = (e) => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const i = card.querySelector('input'), d = e.target.closest('[data-d]'), add = e.target.closest('[data-add]');
+  if (d) i.value = Math.max(1, (parseInt(i.value) || 1) + Number(d.dataset.d));
+  if (add) {
+    const id = card.dataset.id;
+    carrito[id] = Math.min(9999, (carrito[id] || 0) + Math.max(1, parseInt(i.value) || 1));
+    i.value = 1;
+    cambiarCarrito();
+    add.textContent = '✓ Agregado';
+    setTimeout(() => (add.textContent = 'Agregar'), 900);
+  }
+};
+$('#lista').onclick = (e) => {
+  if (!e.target.closest('[data-q]')) return;
+  delete carrito[e.target.closest('.item').dataset.id];
+  cambiarCarrito();
+};
+
+/* ---------- fotos: compresión en el teléfono ---------- */
+async function comprimir(file, tipo) {
+  const u = URL.createObjectURL(file), im = new Image();
+  im.src = u;
+  try { await im.decode(); } finally { URL.revokeObjectURL(u); }
+  const k = Math.min(1, 900 / im.naturalWidth), c = document.createElement('canvas');
+  c.width = Math.round(im.naturalWidth * k);
+  c.height = Math.round(im.naturalHeight * k);
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff';
+  x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(im, 0, 0, c.width, c.height);
+  const exportar = (t) => new Promise((ok) => c.toBlob(ok, t, 0.75));
+  let blob = await exportar(tipo);
+  if (!blob || blob.type !== tipo) blob = await exportar('image/jpeg');
+  return blob;
+}
+const kb = (n) => n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.round(n / 1024) + ' KB';
+function casilla(label, tipo, alListo) {
+  label.querySelector('input').onchange = async (e) => {
+    const file = e.target.files[0], span = label.querySelector('span');
+    alListo(null);
+    if (!file) return;
+    span.textContent = 'Procesando…';
+    try {
+      const blob = await comprimir(file, tipo);
+      span.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Foto lista"><small>${kb(file.size)} → ${kb(blob.size)}</small>`;
+      alListo(blob);
+    } catch {
+      span.textContent = 'No se pudo leer, prueba otra foto';
+    }
+  };
+}
+casilla($('#compLado'), 'image/jpeg', (b) => (comp = b));
+function billete() {
+  if ($('#billetes').children.length >= 8) return;
+  const div = document.createElement('div');
+  div.className = 'billete';
+  div.innerHTML = `<div class="fila"><label style="margin:0">Valor del billete<select class="campo">${[1, 5, 10, 20, 50, 100].map((v) => `<option value="${v}" ${v === 20 ? 'selected' : ''}>$${v}</option>`).join('')}</select></label><button type="button" class="btn l mini" style="flex:0 0 auto">Quitar</button></div>
+  <div class="fila"><label class="lado"><span>📷 Frente</span><input type="file" accept="image/*"></label><label class="lado"><span>📷 Reverso</span><input type="file" accept="image/*"></label></div>`;
+  const [a, b] = div.querySelectorAll('.lado');
+  casilla(a, 'image/jpeg', (x) => (div.frente = x));
+  casilla(b, 'image/jpeg', (x) => (div.reverso = x));
+  div.querySelector('select').onchange = suma;
+  div.querySelector('button').onclick = () => { div.remove(); if (!$('#billetes').children.length) billete(); suma(); };
+  $('#billetes').appendChild(div);
+  suma();
+}
+const entregado = () => [...$('#billetes').children].reduce((a, d) => a + Number(d.querySelector('select').value), 0);
+function suma() {
+  const e = entregado(), r = Math.round((e - total()) * 100) / 100;
+  $('#suma').innerHTML = `Entregas ${usd(e)} · ` + (r < 0 ? `<span style="color:var(--rosa)">faltan ${usd(-r)}</span>` : `<span style="color:var(--turq)">vuelto ${usd(r)}</span>`);
+}
+$('#bBillete').onclick = billete;
+f.elements.metodo.onchange = metodo;
+$('#copiar').onclick = async () => {
+  try { await navigator.clipboard.writeText(DATOS[f.elements.metodo.value]); $('#copiar').textContent = '✓ Copiado'; }
+  catch { $('#copiar').textContent = 'Mantén presionado para copiar'; }
+};
+$('#bGps').onclick = () => {
+  const fallo = () => ($('#gps').textContent = 'No pudimos ubicarte. Escribe la dirección.');
+  if (!navigator.geolocation) return fallo();
+  $('#gps').textContent = 'Buscando…';
+  navigator.geolocation.getCurrentPosition((p) => {
+    punto = `${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`;
+    $('#gps').textContent = '✓ Ubicación guardada';
+  }, fallo, { enableHighAccuracy: true, timeout: 10000 });
+};
+
+/* ---------- enviar pedido ---------- */
+f.onsubmit = async (e) => {
+  e.preventDefault();
+  const el = f.elements, v = (n) => el[n].value.trim(), ef = esEfectivo(), bil = [...$('#billetes').children];
+  const cedula = v('cedula').replace(/\D/g, '');
+  const error =
+    !lineas().length ? 'Tu carrito está vacío.' :
+    !tasa ? 'No hay tasa disponible, intenta en unos minutos.' :
+    v('nombre').split(/\s+/).length < 2 ? 'Escribe nombre y apellido.' :
+    !/^\d{6,9}$/.test(cedula) ? 'Revisa la cédula.' :
+    v('tel').replace(/\D/g, '').length < 10 ? 'Revisa el teléfono.' :
+    v('dir').length < 8 && !punto ? 'Indica la ubicación de despacho.' :
+    ef && bil.some((d) => !d.frente || !d.reverso) ? 'Falta la foto del frente o reverso de algún billete.' :
+    ef && entregado() < total() ? 'Los billetes no cubren el total.' :
+    !ef && (!v('ref') || !comp) ? 'Falta la referencia o el comprobante.' :
+    !el.edad.checked ? 'Confirma que eres mayor de edad.' : '';
+  $('#err').textContent = error;
+  if (error) return;
+
+  const datos = new FormData();
+  datos.append('pedido', JSON.stringify({
+    nombre: v('nombre'), cedula: `${v('nac')}-${cedula}`, telefono: v('tel'), direccion: v('dir'), punto,
+    metodo: v('metodo'), referencia: ef ? '' : v('ref'), mayorEdad: true, total: total(),
+    billetes: ef ? bil.map((d) => Number(d.querySelector('select').value)) : [],
+    items: lineas().map((l) => ({ id: l.p.id, cantidad: l.c })),
+  }));
+  let peso = 0;
+  const adjuntar = (n, b) => { datos.append(n, b, n + '.jpg'); peso += b.size; };
+  if (ef) bil.forEach((d, i) => { adjuntar('frente' + i, d.frente); adjuntar('reverso' + i, d.reverso); });
+  else adjuntar('comprobante', comp);
+  if (peso > 4e6) return ($('#err').textContent = 'Las fotos pesan demasiado. Usa menos billetes o fotos más simples.');
+
+  const btn = f.querySelector('[type=submit]');
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch('/api/pedido', { method: 'POST', body: datos });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'No se pudo enviar el pedido.');
+    miPedido = { id: j.id };
+    guardar('rr_pedido', miPedido);
+    carrito = {}; comp = null; punto = '';
+    f.reset();
+    $('#billetes').innerHTML = '';
+    billete();
+    $('#compLado span').textContent = '📎 Subir comprobante';
+    $('#gps').textContent = '';
+    cambiarCarrito();
+    $('#dCarrito').close();
+    verMiPedido();
+  } catch (err) {
+    $('#err').textContent = err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Enviar pedido 🚀';
+  }
+};
+
+/* ---------- estado del pedido ---------- */
+let reloj;
+async function consultar() {
+  try {
+    const r = await fetch('/api/estado?id=' + miPedido.id, { cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    const p = await r.json();
+    const t = { revision: '⏳ Pedido en revisión', aprobado: '✅ Pedido APROBADO', rechazado: '❌ Pedido NO aprobado' }[p.estado];
+    const nota = { revision: 'Estamos verificando tu pago.', aprobado: 'Te contactaremos para el despacho.', rechazado: 'Escríbenos para revisar tu pago.' }[p.estado];
+    $('#estado').innerHTML = `<div class="estado">${esc(p.codigo)} · ${t}</div><p style="text-align:center;margin-top:10px">Total ${usd(p.total)}<br>${nota}</p>`;
+    if (p.estado !== 'revision') clearInterval(reloj);
+  } catch {
+    $('#estado').innerHTML = '<p>Tu pedido fue enviado. No pudimos consultar su estado ahora.</p>';
+  }
+}
+function verMiPedido() {
+  $('#bPedido').hidden = false;
+  $('#estado').textContent = 'Consultando…';
+  $('#dEstado').showModal();
+  consultar();
+  clearInterval(reloj);
+  reloj = setInterval(consultar, 8000);
+}
+$('#dEstado').onclose = () => clearInterval(reloj);
+$('#bPedido').onclick = verMiPedido;
+
+/* ---------- administrador ---------- */
+async function cargarProductos() {
+  prods = si(await sb.from('productos').select('*').order('creado_en', { ascending: false }));
+  catalogo(); verCarrito(); admin();
+}
+casilla($('#fotoLado'), 'image/webp', (b) => (fotoNueva = b));
+function limpiar() {
+  editando = fotoNueva = null;
+  fp.reset();
+  $('#fotoLado span').textContent = '📷 Elegir foto';
+  $('#tit').textContent = 'Subir producto';
+  $('#errP').textContent = '';
+}
+function admin() {
+  $('#adm').innerHTML = prods.map((p) => `<div class="item" data-id="${p.id}"><img src="${esc(p.imagen_url || 'img/portada.jpg')}" alt=""><div><b>${esc(p.nombre)}</b><br>${usd(p.precio_detal)} / ${usd(p.precio_mayor)}</div>
+    <button type="button" class="btn l mini" data-o="hay" title="Disponible / agotado">${p.disponible ? '🟢' : '🔴'}</button><button type="button" class="btn l mini" data-o="ed" title="Editar">✏️</button><button type="button" class="btn l mini" data-o="del" title="Borrar">🗑</button></div>`).join('');
+}
+const bucket = () => sb.storage.from('productos');
+async function borrarFoto(url) {
+  const ruta = url?.split('/object/public/productos/')[1];
+  if (ruta) await bucket().remove([ruta]);
+}
+$('#adm').onclick = async (e) => {
+  const b = e.target.closest('[data-o]');
+  if (!b) return;
+  const p = prods.find((x) => x.id === b.closest('.item').dataset.id);
+  if (b.dataset.o === 'ed') {
+    limpiar();
+    editando = p;
+    const el = fp.elements;
+    el.nombre.value = p.nombre; el.desc.value = p.descripcion; el.detal.value = p.precio_detal; el.mayor.value = p.precio_mayor; el.min.value = p.cantidad_min_mayor;
+    $('#fotoLado span').innerHTML = p.imagen_url ? `<img src="${esc(p.imagen_url)}" alt="">` : '📷 Elegir foto';
+    $('#tit').textContent = 'Editar producto';
+    $('#tit').scrollIntoView();
+    return;
+  }
+  if (b.dataset.o === 'del' && b.textContent !== '¿Borrar?') { b.textContent = '¿Borrar?'; return; }
+  b.disabled = true;
+  try {
+    if (b.dataset.o === 'hay') si(await sb.from('productos').update({ disponible: !p.disponible }).eq('id', p.id).select().single());
+    else {
+      si(await sb.from('productos').delete().eq('id', p.id).select().single());
+      await borrarFoto(p.imagen_url);
+      if (editando?.id === p.id) limpiar();
+    }
+    await cargarProductos();
+  } catch (err) {
+    $('#errP').textContent = err.message;
+    b.disabled = false;
+  }
+};
+fp.onsubmit = async (e) => {
+  e.preventDefault();
+  const el = fp.elements;
+  const d = { nombre: el.nombre.value.trim(), descripcion: el.desc.value.trim(), precio_detal: Number(el.detal.value), precio_mayor: Number(el.mayor.value), cantidad_min_mayor: parseInt(el.min.value) };
+  const error = !d.nombre ? 'Falta el nombre.' : !(d.precio_detal > 0 && d.precio_mayor > 0) ? 'Faltan los precios.' :
+    d.precio_mayor > d.precio_detal ? 'El mayor no puede ser más caro que el detal.' : !(d.cantidad_min_mayor >= 2) ? 'Mayor desde 2 unidades o más.' :
+    !editando && !fotoNueva ? 'Falta la foto.' : '';
+  $('#errP').textContent = error;
+  if (error) return;
+  const btn = e.submitter, anterior = editando;
+  btn.disabled = true;
+  let nueva;
+  try {
+    if (fotoNueva) {
+      const ruta = `${crypto.randomUUID()}.${fotoNueva.type === 'image/webp' ? 'webp' : 'jpg'}`;
+      si(await bucket().upload(ruta, fotoNueva, { contentType: fotoNueva.type, cacheControl: '31536000' }));
+      nueva = d.imagen_url = bucket().getPublicUrl(ruta).data.publicUrl;
+    }
+    const q = anterior ? sb.from('productos').update(d).eq('id', anterior.id) : sb.from('productos').insert(d);
+    si(await q.select().single());
+    if (nueva && anterior) await borrarFoto(anterior.imagen_url);
+    limpiar();
+    await cargarProductos();
+  } catch (err) {
+    await borrarFoto(nueva);
+    $('#errP').textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+async function abrirAdmin() {
+  await cargarProductos();
+  $('#dAdmin').showModal();
+}
+$('#bAdmin').onclick = async () => {
+  if (!sb) return;
+  const { data } = await sb.auth.getSession();
+  if (data.session && esAdmin) return abrirAdmin();
+  $('#dLogin').showModal();
+};
+$('#fLogin').onsubmit = async (e) => {
+  e.preventDefault();
+  const el = e.target.elements;
+  $('#errL').textContent = '';
+  try {
+    si(await sb.auth.signInWithPassword({ email: el.email.value.trim(), password: el.password.value }));
+    esAdmin = si(await sb.rpc('is_admin')) === true;
+    if (!esAdmin) { await sb.auth.signOut(); throw new Error('Este usuario no es administrador.'); }
+    e.target.reset();
+    $('#dLogin').close();
+    await abrirAdmin();
+  } catch (err) {
+    $('#errL').textContent = err.message;
+  }
+};
+$('#bSalir').onclick = async () => {
+  await sb.auth.signOut();
+  esAdmin = false;
+  limpiar();
+  $('#dAdmin').close();
+  await cargarProductos();
+};
+
+/* ---------- generales ---------- */
+const abrirCarrito = () => { verCarrito(); $('#dCarrito').showModal(); };
+$('#bCarrito').onclick = $('#barra').onclick = abrirCarrito;
+$('#bVer').onclick = (e) => { e.preventDefault(); $('#productos').scrollIntoView({ behavior: 'smooth' }); };
+document.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
+
+async function cargarTasa() {
+  try {
+    const r = await fetch('/api/tasa');
+    if (!r.ok) throw new Error();
+    const j = await r.json();
+    tasa = j.tasa;
+    const t = `Tasa Euro BCV: Bs. ${num(tasa)}`;
+    $('#barraTasa').textContent = `💶 ${t}`;
+    $('#tasaAdmin').textContent = `${t}\n${j.enVivo ? 'Actualizada automáticamente' : '⚠️ La API no respondió, usando la última guardada'} (${j.fecha || 's/f'})`;
+  } catch {
+    $('#barraTasa').textContent = '💶 Tasa no disponible por ahora';
+  }
+  catalogo(); verCarrito();
+}
+
+/* cielo animado */
+const cv = $('#cielo'), cx = cv.getContext('2d');
+let chispas = [], espera = 0;
+const medir = () => { cv.width = cv.clientWidth; cv.height = cv.clientHeight; };
+function pintar() {
+  cx.globalCompositeOperation = 'destination-out';
+  cx.fillStyle = 'rgba(0,0,0,.18)';
+  cx.fillRect(0, 0, cv.width, cv.height);
+  cx.globalCompositeOperation = 'lighter';
+  if (--espera < 0) {
+    const x = cv.width * (0.1 + Math.random() * 0.8), y = cv.height * (0.1 + Math.random() * 0.5);
+    const c = ['255,61,129', '255,203,71', '53,224,208', '140,120,255'][(Math.random() * 4) | 0];
+    for (let i = 0; i < 90; i++) {
+      const a = Math.random() * 6.283, v = Math.sqrt(Math.random()) * 3.4;
+      chispas.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, v: 1, c });
+    }
+    espera = 30 + Math.random() * 40;
+  }
+  chispas = chispas.filter((s) => s.v > 0);
+  for (const s of chispas) {
+    s.x += s.vx; s.y += s.vy; s.vx *= 0.975; s.vy = s.vy * 0.975 + 0.025; s.v -= 0.012;
+    cx.fillStyle = `rgba(${s.c},${Math.max(0, s.v)})`;
+    cx.beginPath(); cx.arc(s.x, s.y, 1.8, 0, 6.283); cx.fill();
+  }
+  requestAnimationFrame(pintar);
+}
+
+(async () => {
+  $('#hero').style.backgroundImage = 'linear-gradient(rgba(8,11,31,.45),rgba(8,11,31,.55)),url(img/portada.jpg)';
+  medir();
+  addEventListener('resize', medir);
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) pintar();
+  billete();
+  $('#bPedido').hidden = !miPedido;
+  try {
+    const r = await fetch('/api/config');
+    if (!r.ok) throw new Error();
+    const c = await r.json();
+    sb = supabase.createClient(c.SUPABASE_URL, c.SUPABASE_ANON_KEY);
+    const { data } = await sb.auth.getSession();
+    if (data.session) esAdmin = (await sb.rpc('is_admin')).data === true;
+    await cargarProductos();
+    await cargarTasa();
+  } catch (e) {
+    console.error(e);
+    $('#aviso').textContent = 'No pudimos cargar la tienda. Intenta más tarde.';
+  }
+})();
+</script>
+</body>
+</html>
