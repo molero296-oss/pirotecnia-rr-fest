@@ -81,7 +81,7 @@ h4{margin-top:18px;color:var(--oro);border-top:1px solid var(--linea);padding-to
 <div class="tasa" id="barraTasa"></div>
 <section class="hero" id="hero"><canvas id="cielo"></canvas><div>
   <h1>QUE BRILLE<br>LA <span>FIESTA</span></h1>
-  <p>Fuegos artificiales al mayor y detal</p>
+  <p>Fuegos artificiales al detal</p>
   <a class="btn p" id="bVer" href="#productos" style="text-decoration:none">Ver productos</a>
   <small>🔞 Venta solo a mayores de 18 años</small>
 </div></section>
@@ -106,7 +106,7 @@ h4{margin-top:18px;color:var(--oro);border-top:1px solid var(--linea);padding-to
     <div id="gps" style="font-size:12px;color:var(--turq);margin-top:4px"></div>
 
     <h4>Registro de pago</h4>
-    <label>Forma de pago<select class="campo" name="metodo"><option>Pago móvil</option><option>Transferencia bancaria</option><option>Binance</option><option>Dólares en efectivo</option></select></label>
+    <label>Forma de pago<select class="campo" name="metodo"><option>Pago móvil</option><option>Transferencia bancaria</option><option>Dólares en efectivo</option></select></label>
     <div class="caja" id="datos"></div>
     <button type="button" class="btn l mini" id="copiar" style="margin-top:8px">📋 Copiar datos</button>
     <div id="digital">
@@ -141,7 +141,7 @@ h4{margin-top:18px;color:var(--oro);border-top:1px solid var(--linea);padding-to
     <label class="lado" id="fotoLado"><span>📷 Elegir foto</span><input type="file" accept="image/*" id="foto"></label>
     <label>Nombre<input class="campo" name="nombre"></label>
     <label>Descripción<textarea class="campo" name="desc" rows="2"></textarea></label>
-    <div class="fila"><label>Detal $<input class="campo" name="detal" type="number" step="0.01"></label><label>Mayor $<input class="campo" name="mayor" type="number" step="0.01"></label><label>Mayor desde<input class="campo" name="min" type="number" value="12"></label></div>
+    <div class="fila"><label>Precio $<input class="campo" name="detal" type="number" step="0.01"></label></div>
     <div class="err" id="errP"></div>
     <button class="btn p ancho">Guardar producto</button>
   </form>
@@ -159,7 +159,6 @@ const bs = (n) => tasa ? 'Bs. ' + num(n * tasa) : 'Bs. —';
 const DATOS = {
   'Pago móvil': 'Banco de Venezuela (0102)\nTeléfono: 04122124195\nCédula: 22043171',
   'Transferencia bancaria': 'Banco de Venezuela\nTitular: Ronald Roman\nCédula: 22043171\nCuenta: 01020109860000464620',
-  'Binance': 'ronaldromanrc@gmail.com',
   'Dólares en efectivo': 'Tienes 5% de descuento. El billete se revisa antes de aprobar y se recibe al entregar el pedido.',
 };
 
@@ -175,9 +174,9 @@ const si = ({ data, error }) => { if (error) throw new Error(error.message); ret
 /* ---------- precios ---------- */
 function lineas() {
   return prods.filter((p) => p.disponible && carrito[p.id]).map((p) => {
-    const c = carrito[p.id], m = c >= p.cantidad_min_mayor;
-    const u = Math.round(Number(m ? p.precio_mayor : p.precio_detal) * 100);
-    return { p, c, m, u: u / 100, s: (u * c) / 100 };
+    const c = carrito[p.id];
+    const u = Math.round(Number(p.precio_detal) * 100);
+    return { p, c, u: u / 100, s: (u * c) / 100 };
   });
 }
 const subtotal = () => lineas().reduce((a, l) => a + Math.round(l.s * 100), 0) / 100;
@@ -193,8 +192,7 @@ function catalogo() {
   $('#rejilla').innerHTML = activos.map((p) => `
   <article class="card" data-id="${p.id}"><img src="${esc(p.imagen_url || 'portada.jpg')}" alt="${esc(p.nombre)}" loading="lazy"><div class="c">
     <h3>${esc(p.nombre)}</h3><p class="d">${esc(p.descripcion)}</p>
-    <div><div class="precio"><span>Detal</span><strong>${usd(p.precio_detal)}</strong></div><div class="precio"><span></span><span>${bs(p.precio_detal)}</span></div>
-    <div class="precio m"><span>Mayor (${p.cantidad_min_mayor}+)</span><strong>${usd(p.precio_mayor)}</strong></div><div class="precio m"><span></span><span>${bs(p.precio_mayor)}</span></div></div>
+    <div><div class="precio"><span>Precio</span><strong>${usd(p.precio_detal)}</strong></div><div class="precio"><span></span><span>${bs(p.precio_detal)}</span></div></div>
     <div class="cant"><button type="button" data-d="-1" aria-label="Menos">−</button><input value="1" inputmode="numeric" aria-label="Cantidad"><button type="button" data-d="1" aria-label="Más">+</button></div>
     <button type="button" class="btn p" data-add>Agregar</button>
   </div></article>`).join('');
@@ -206,7 +204,7 @@ function verCarrito() {
   f.hidden = !n;
   $('#lista').innerHTML = !n ? '<p style="padding:20px 0;text-align:center">Tu carrito está vacío.</p>' : l.map((x) => `
     <div class="item" data-id="${x.p.id}"><img src="${esc(x.p.imagen_url || 'portada.jpg')}" alt=""><div><b>${esc(x.p.nombre)}</b><br>
-    <span style="color:${x.m ? 'var(--turq)' : 'var(--gris)'}">${x.c} × ${usd(x.u)} · ${x.m ? 'precio al MAYOR' : 'al detal, mayor desde ' + x.p.cantidad_min_mayor}</span></div>
+    <span style="color:var(--gris)">${x.c} × ${usd(x.u)}</span></div>
     <b>${usd(x.s)}</b><button type="button" data-q aria-label="Quitar">🗑</button></div>`).join('') + '<div class="total" id="cuentas"></div>';
   metodo();
 }
@@ -216,7 +214,7 @@ function metodo() {
   $('#digital').hidden = ef;
   $('#copiar').hidden = ef;
   $('#copiar').textContent = '📋 Copiar datos';
-  $('#datos').textContent = DATOS[m] + (ef ? '' : `\nMonto: ${m === 'Binance' ? usd(total()) + ' en USDT' : bs(total())}`);
+  $('#datos').textContent = DATOS[m] + (ef ? '' : `\nMonto: ${bs(total())}`);
   const c = $('#cuentas');
   if (c) c.innerHTML = (descuento() ? `Subtotal ${usd(subtotal())}<br><span style="color:var(--turq)">Descuento efectivo 5%: −${usd(descuento())}</span>` : '') +
     `<strong>${usd(total())}</strong>${ef ? 'Pagas en dólares' : bs(total())}`;
@@ -417,7 +415,7 @@ function limpiar() {
   $('#errP').textContent = '';
 }
 function admin() {
-  $('#adm').innerHTML = prods.map((p) => `<div class="item" data-id="${p.id}"><img src="${esc(p.imagen_url || 'portada.jpg')}" alt=""><div><b>${esc(p.nombre)}</b><br>${usd(p.precio_detal)} / ${usd(p.precio_mayor)}</div>
+  $('#adm').innerHTML = prods.map((p) => `<div class="item" data-id="${p.id}"><img src="${esc(p.imagen_url || 'portada.jpg')}" alt=""><div><b>${esc(p.nombre)}</b><br>${usd(p.precio_detal)}</div>
     <button type="button" class="btn l mini" data-o="hay" title="Disponible / agotado">${p.disponible ? '🟢' : '🔴'}</button><button type="button" class="btn l mini" data-o="ed" title="Editar">✏️</button><button type="button" class="btn l mini" data-o="del" title="Borrar">🗑</button></div>`).join('');
 }
 const bucket = () => sb.storage.from('productos');
@@ -433,7 +431,7 @@ $('#adm').onclick = async (e) => {
     limpiar();
     editando = p;
     const el = fp.elements;
-    el.nombre.value = p.nombre; el.desc.value = p.descripcion; el.detal.value = p.precio_detal; el.mayor.value = p.precio_mayor; el.min.value = p.cantidad_min_mayor;
+    el.nombre.value = p.nombre; el.desc.value = p.descripcion; el.detal.value = p.precio_detal; 
     $('#fotoLado span').innerHTML = p.imagen_url ? `<img src="${esc(p.imagen_url)}" alt="">` : '📷 Elegir foto';
     $('#tit').textContent = 'Editar producto';
     $('#tit').scrollIntoView();
@@ -457,9 +455,8 @@ $('#adm').onclick = async (e) => {
 fp.onsubmit = async (e) => {
   e.preventDefault();
   const el = fp.elements;
-  const d = { nombre: el.nombre.value.trim(), descripcion: el.desc.value.trim(), precio_detal: Number(el.detal.value), precio_mayor: Number(el.mayor.value), cantidad_min_mayor: parseInt(el.min.value) };
-  const error = !d.nombre ? 'Falta el nombre.' : !(d.precio_detal > 0 && d.precio_mayor > 0) ? 'Faltan los precios.' :
-    d.precio_mayor > d.precio_detal ? 'El mayor no puede ser más caro que el detal.' : !(d.cantidad_min_mayor >= 2) ? 'Mayor desde 2 unidades o más.' :
+  const d = { nombre: el.nombre.value.trim(), descripcion: el.desc.value.trim(), precio_detal: Number(el.detal.value), precio_mayor: Number(el.detal.value) };
+  const error = !d.nombre ? 'Falta el nombre.' : !(d.precio_detal > 0) ? 'Falta el precio.' :
     !editando && !fotoNueva ? 'Falta la foto.' : '';
   $('#errP').textContent = error;
   if (error) return;
@@ -530,11 +527,11 @@ async function cargarTasa() {
     if (!r.ok) throw new Error();
     const j = await r.json();
     tasa = j.tasa;
-    const t = `Tasa Euro BCV: Bs. ${num(tasa)}`;
-    $('#barraTasa').textContent = `💶 ${t}`;
-    $('#tasaAdmin').textContent = `${t}\n${j.enVivo ? 'Actualizada automáticamente' : '⚠️ La API no respondió, usando la última guardada'} (${j.fecha || 's/f'})`;
+    const t = `Tasa: Bs. ${num(tasa)} por $`;
+    $('#barraTasa').textContent = `💱 ${t}`;
+    $('#tasaAdmin').textContent = t;
   } catch {
-    $('#barraTasa').textContent = '💶 Tasa no disponible por ahora';
+    $('#barraTasa').textContent = '💱 Tasa no disponible por ahora';
   }
   catalogo(); verCarrito();
 }
