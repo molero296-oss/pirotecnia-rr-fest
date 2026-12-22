@@ -69,12 +69,13 @@ h4{margin-top:18px;color:var(--oro);border-top:1px solid var(--linea);padding-to
 .card img{cursor:zoom-in}
 #dZoom{padding:10px;text-align:right}
 #dZoom img{display:block;width:100%;max-height:78dvh;object-fit:contain;margin-top:8px;border-radius:12px}
+#bAdmin{background:none;border:0;color:#fff;opacity:.18;font:inherit;font-size:11px;padding:10px 20px;margin:16px 0 70px;cursor:pointer}
 </style>
 </head>
 <body>
 <header>
   <div class="marca">PIROTECNIA <b>RR</b> <i>FEST</i></div>
-  <div style="display:flex;gap:6px"><button class="btn l mini" id="bAdmin">🔒 Admin</button><button class="btn p mini" id="bCarrito">🛒 <span id="num">0</span></button></div>
+  <div style="display:flex;gap:6px"><button class="btn p mini" id="bCarrito">🛒 <span id="num">0</span></button></div>
 </header>
 
 <div class="tasa" id="barraTasa"></div>
@@ -86,7 +87,7 @@ h4{margin-top:18px;color:var(--oro);border-top:1px solid var(--linea);padding-to
 </div></section>
 
 <main id="productos"><h2>NUESTROS PRODUCTOS</h2><p class="efec">💵 Paga en dólares efectivo y ahorra 5%</p><p id="aviso">Cargando productos…</p><div class="rejilla" id="rejilla"></div></main>
-<footer>Pirotecnia RR Fest · Úsalos al aire libre y lejos de niños.<br><button id="bPedido" class="btn l mini" style="margin-top:8px" hidden>Ver estado de mi pedido</button></footer>
+<footer>Pirotecnia RR Fest · Úsalos al aire libre y lejos de niños.<br><button id="bPedido" class="btn l mini" style="margin-top:8px" hidden>Ver estado de mi pedido</button><br><button type="button" id="bAdmin">Admin</button></footer>
 <button class="btn p barra" id="barra" hidden></button>
 
 <dialog id="dCarrito">
