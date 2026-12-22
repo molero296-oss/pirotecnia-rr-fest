@@ -66,6 +66,9 @@ h4{margin-top:18px;color:var(--oro);border-top:1px solid var(--linea);padding-to
 .tg{background:#17212b;border-radius:14px;padding:12px;font-size:13px;margin-top:10px}
 .tg .fotos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tg .fotos img{width:calc(50% - 3px);height:80px;object-fit:cover;border-radius:8px}
 .estado{text-align:center;padding:10px;border-radius:12px;font-weight:700;margin-top:10px;background:#3a3110;color:var(--oro)}
+.card img{cursor:zoom-in}
+#dZoom{padding:10px;text-align:right}
+#dZoom img{display:block;width:100%;max-height:78dvh;object-fit:contain;margin-top:8px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -120,6 +123,8 @@ h4{margin-top:18px;color:var(--oro);border-top:1px solid var(--linea);padding-to
     <button class="btn p ancho" type="submit">Enviar pedido 🚀</button>
   </form>
 </dialog>
+
+<dialog id="dZoom"><button class="btn l mini" data-x>✕</button><img id="zoom" src="portada.jpg" alt=""></dialog>
 
 <dialog id="dEstado"><div class="cab"><h2>MI PEDIDO</h2><button class="btn l mini" data-x>✕</button></div><div id="estado"></div></dialog>
 
@@ -221,6 +226,12 @@ function cambiarCarrito() { guardar('rr_carrito', carrito); verCarrito(); }
 $('#rejilla').onclick = (e) => {
   const card = e.target.closest('.card');
   if (!card) return;
+  if (e.target.tagName === 'IMG') {
+    $('#zoom').src = e.target.src;
+    $('#zoom').alt = e.target.alt;
+    $('#dZoom').showModal();
+    return;
+  }
   const i = card.querySelector('input'), d = e.target.closest('[data-d]'), add = e.target.closest('[data-add]');
   if (d) i.value = Math.max(1, (parseInt(i.value) || 1) + Number(d.dataset.d));
   if (add) {
@@ -509,6 +520,7 @@ $('#bSalir').onclick = async () => {
 const abrirCarrito = () => { verCarrito(); $('#dCarrito').showModal(); };
 $('#bCarrito').onclick = $('#barra').onclick = abrirCarrito;
 $('#bVer').onclick = (e) => { e.preventDefault(); $('#productos').scrollIntoView({ behavior: 'smooth' }); };
+$('#dZoom').onclick = () => $('#dZoom').close();
 document.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
 
 async function cargarTasa() {
