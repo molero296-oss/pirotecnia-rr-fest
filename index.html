@@ -86,7 +86,7 @@ h4{margin-top:18px;color:var(--oro);border-top:1px solid var(--linea);padding-to
   <small>🔞 Venta solo a mayores de 18 años</small>
 </div></section>
 
-<main id="productos"><h2>NUESTROS PRODUCTOS</h2><p class="efec">💵 Paga en dólares efectivo y ahorra 5%</p><p id="aviso">Cargando productos…</p><div class="rejilla" id="rejilla"></div></main>
+<main id="productos"><h2>NUESTROS PRODUCTOS</h2><p id="aviso">Cargando productos…</p><div class="rejilla" id="rejilla"></div></main>
 <footer>Pirotecnia RR Fest · Úsalos al aire libre y lejos de niños.<br><button id="bPedido" class="btn l mini" style="margin-top:8px" hidden>Ver estado de mi pedido</button><br><button type="button" id="bAdmin">Admin</button></footer>
 <button class="btn p barra" id="barra" hidden></button>
 
@@ -159,7 +159,7 @@ const bs = (n) => tasa ? 'Bs. ' + num(n * tasa) : 'Bs. —';
 const DATOS = {
   'Pago móvil': 'Banco de Venezuela (0102)\nTeléfono: 04122124195\nCédula: 22043171',
   'Transferencia bancaria': 'Banco de Venezuela\nTitular: Ronald Roman\nCédula: 22043171\nCuenta: 01020109860000464620',
-  'Dólares en efectivo': 'Tienes 5% de descuento. El billete se revisa antes de aprobar y se recibe al entregar el pedido.',
+  'Dólares en efectivo': 'El billete se revisa antes de aprobar y se recibe al entregar el pedido.',
 };
 
 let sb, prods = [], carrito = {}, tasa = 0, editando = null, fotoNueva = null, comp = null, punto = '', esAdmin = false;
@@ -181,8 +181,7 @@ function lineas() {
 }
 const subtotal = () => lineas().reduce((a, l) => a + Math.round(l.s * 100), 0) / 100;
 const esEfectivo = () => f.elements.metodo.value === 'Dólares en efectivo';
-const descuento = () => esEfectivo() ? Math.round(Math.round(subtotal() * 100) * 5 / 100) / 100 : 0;
-const total = () => Math.round((subtotal() - descuento()) * 100) / 100;
+const total = () => Math.round(subtotal() * 100) / 100;
 
 /* ---------- catálogo y carrito ---------- */
 function catalogo() {
@@ -216,8 +215,7 @@ function metodo() {
   $('#copiar').textContent = '📋 Copiar datos';
   $('#datos').textContent = DATOS[m] + (ef ? '' : `\nMonto: ${bs(total())}`);
   const c = $('#cuentas');
-  if (c) c.innerHTML = (descuento() ? `Subtotal ${usd(subtotal())}<br><span style="color:var(--turq)">Descuento efectivo 5%: −${usd(descuento())}</span>` : '') +
-    `<strong>${usd(total())}</strong>${ef ? 'Pagas en dólares' : bs(total())}`;
+  if (c) c.innerHTML = `<strong>${usd(total())}</strong>${ef ? 'Pagas en dólares' : bs(total())}`;
   $('#barra').innerHTML = `<span>Ver pedido (${$('#num').textContent})</span><span>${usd(total())}</span>`;
   suma();
 }
